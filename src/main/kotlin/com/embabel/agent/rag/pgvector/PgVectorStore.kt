@@ -29,9 +29,9 @@ import com.embabel.agent.rag.service.CoreSearchOperations
 import com.embabel.agent.rag.service.FilteringTextSearch
 import com.embabel.agent.rag.service.FilteringVectorSearch
 import com.embabel.agent.rag.store.AbstractChunkingContentElementRepository
-import com.embabel.agent.rag.store.ChunkingContentElementRepository
 import com.embabel.agent.rag.store.ContentElementRepositoryInfo
 import com.embabel.agent.rag.store.DocumentDeletionResult
+import com.embabel.agent.rag.store.EmbeddingBatchGenerator
 import com.embabel.common.ai.model.EmbeddingService
 import com.embabel.common.core.types.SimilarityResult
 import com.embabel.common.core.types.TextSimilaritySearchRequest
@@ -65,13 +65,12 @@ class PgVectorStore @JvmOverloads constructor(
     private val properties: PgVectorStoreProperties,
     chunkerConfig: ContentChunker.Config,
     chunkTransformer: ChunkTransformer,
-    embeddingService: EmbeddingService?,
+    private val embeddingService: EmbeddingService? = null,
     override val enhancers: List<RetrievableEnhancer> = emptyList(),
 ) : AbstractChunkingContentElementRepository(
     chunkerConfig = chunkerConfig,
     chunkTransformer = chunkTransformer,
-    embeddingService = embeddingService,
-), ChunkingContentElementRepository, CoreSearchOperations,
+), CoreSearchOperations,
     FilteringTextSearch, FilteringVectorSearch {
 
     private val objectMapper = ObjectMapper().apply {
@@ -106,6 +105,26 @@ class PgVectorStore @JvmOverloads constructor(
     }
 
     override val name: String get() = properties.name
+
+    override fun onNewRetrievables(retrievables: List<Retrievable>) {
+        val chunks = retrievables.filterIsInstance<Chunk>()
+        if (chunks.isEmpty()) {
+            logger.debug("No chunks to process in {} retrievables", retrievables.size)
+            return
+        }
+
+        val embeddings = if (embeddingService != null) {
+            EmbeddingBatchGenerator.generateEmbeddingsInBatches(
+                embeddingService = embeddingService,
+                retrievables = chunks,
+                batchSize = chunkerConfig.embeddingBatchSize,
+                logger = logger,
+            )
+        } else {
+            emptyMap()
+        }
+        persistChunksWithEmbeddings(chunks, embeddings)
+    }
 
     override val luceneSyntaxNotes: String = """
         PostgreSQL websearch syntax (similar to web search engines):
@@ -244,7 +263,7 @@ class PgVectorStore @JvmOverloads constructor(
             .orElse(null)
     }
 
-    override fun persistChunksWithEmbeddings(
+    private fun persistChunksWithEmbeddings(
         chunks: List<Chunk>,
         embeddings: Map<String, FloatArray>
     ) {
