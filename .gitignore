@@ -44,3 +44,6 @@ Thumbs.db
 
 # Kotlin
 .kotlin/
+
+# Maven publication metadata
+.flattened-pom.xml

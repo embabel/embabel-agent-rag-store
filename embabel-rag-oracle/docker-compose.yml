@@ -1,0 +1,22 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23.26.0-slim-faststart
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_ADMIN_PASSWORD:-embabel-admin}
+      APP_USER: embabel
+      APP_USER_PASSWORD: ${ORACLE_PASSWORD:-embabel}
+    ports:
+      - "${ORACLE_PORT:-1521}:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./init-oracle.sql:/container-entrypoint-initdb.d/01-embabel.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    shm_size: 1gb
+
+volumes:
+  oracle_data:
