@@ -1,34 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>com.embabel.build</groupId>
         <artifactId>embabel-build-parent</artifactId>
-        <version>0.1.10-SNAPSHOT</version>
+        <version>2.0.6</version>
+        <relativePath/>
     </parent>
     <groupId>com.embabel.rag</groupId>
-    <artifactId>embabel-rag-pgvector</artifactId>
+    <artifactId>embabel-agent-rag-store</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <packaging>jar</packaging>
-    <name>Embabel Agent RAG PgVector</name>
-    <description>PgVector RAG implementation with hybrid search for Embabel Agent</description>
-    <url>https://github.com/embabel/embabel-rag-pgvector</url>
-
+    <packaging>pom</packaging>
+    <name>Embabel Agent RAG Stores</name>
+    <description>Database RAG implementations for Embabel Agent</description>
+    <url>https://github.com/embabel/embabel-agent-rag-store</url>
     <scm>
-        <url>https://github.com/embabel/embabel-rag-pgvector</url>
-        <connection>scm:git:https://github.com/embabel/embabel-rag-pgvector.git</connection>
-        <developerConnection>scm:git:https://github.com/embabel/embabel-rag-pgvector.git</developerConnection>
+        <url>https://github.com/embabel/embabel-agent-rag-store</url>
+        <connection>scm:git:https://github.com/embabel/embabel-agent-rag-store.git</connection>
+        <developerConnection>scm:git:https://github.com/embabel/embabel-agent-rag-store.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
-
+    <modules>
+        <module>embabel-rag-pgvector</module>
+        <module>embabel-rag-oracle</module>
+    </modules>
     <properties>
-        <embabel-agent.version>0.4.0-SNAPSHOT</embabel-agent.version>
+        <embabel-agent.version>1.5.6</embabel-agent.version>
         <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
-
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.testcontainers</groupId>
+                <artifactId>testcontainers-bom</artifactId>
+                <version>${testcontainers.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.embabel.agent</groupId>
                 <artifactId>embabel-agent-dependencies</artifactId>
@@ -38,96 +46,20 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
-
-        <!-- Embabel Agent RAG Framework -->
-        <dependency>
-            <groupId>com.embabel.agent</groupId>
-            <artifactId>embabel-agent-rag-pipeline</artifactId>
-        </dependency>
-
-        <!-- Spring JDBC (not spring-boot-starter, just the core) -->
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-jdbc</artifactId>
-        </dependency>
-
-        <!-- Spring Boot Autoconfigure (optional, for auto-configuration support) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-autoconfigure</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- Spring Boot Configuration Processor (optional, for metadata generation) -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-configuration-processor</artifactId>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- PostgreSQL Driver -->
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-
-        <!-- Testing -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-testcontainers</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>testcontainers</artifactId>
-            <version>${testcontainers.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
-            <version>${testcontainers.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${testcontainers.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Test dependencies for interactive test app -->
-        <dependency>
-            <groupId>com.embabel.agent</groupId>
-            <artifactId>embabel-agent-starter-shell</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.embabel.agent</groupId>
-            <artifactId>embabel-agent-starter-openai</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-    </dependencies>
-
     <build>
         <plugins>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Avoid IntelliJ duplicating the parent's -Xwarning-level argument (KT-81579).
+                         Keep the remaining parent options; unchecked casts use source-level suppressions. -->
+                    <args combine.self="override">
+                        <arg>-Xjsr305=strict</arg>
+                        <arg>-Xjspecify-annotations=ignore</arg>
+                        <arg>-Xjvm-default=all</arg>
+                    </args>
+                </configuration>
                 <executions>
                     <execution>
                         <id>compile</id>
@@ -157,16 +89,17 @@
                     </execution>
                 </executions>
             </plugin>
-
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
-
         </plugins>
     </build>
-
     <repositories>
+        <repository>
+            <id>central</id>
+            <url>https://repo.maven.apache.org/maven2</url>
+        </repository>
         <repository>
             <id>embabel-releases</id>
             <url>https://repo.embabel.com/artifactory/libs-release</url>
@@ -174,16 +107,5 @@
                 <enabled>false</enabled>
             </snapshots>
         </repository>
-        <repository>
-            <id>embabel-snapshots</id>
-            <url>https://repo.embabel.com/artifactory/libs-snapshot</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
     </repositories>
-
 </project>

@@ -15,7 +15,7 @@ jobs:
   build-and-deploy:
 
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.repository == 'embabel/embabel-agent-rag-store' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 21
@@ -32,4 +32,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} 
         
-        run: mvn -P flatten-pom -DskipTests=true clean deploy
+        run: mvn -B -ntp -P flatten-pom -DskipTests=true clean deploy
