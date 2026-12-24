@@ -72,7 +72,7 @@ class OracleStoreIntegrationTest : OracleDatabaseTestSupport(false) {
         assertThrows(EmbeddingIncompleteException::class.java) { store.onNewRetrievables(listOf(c)) }
         assertNotNull(store.findById("a"))
         assertTrue(store.vectorSearch(request("galaxy"), Chunk::class.java).isEmpty())
-        `when`(embeddings.embed(anyList<String>())).thenReturn(listOf(floatArrayOf(1f, 0f, 0f)))
+        doReturn(listOf(floatArrayOf(1f, 0f, 0f))).`when`(embeddings).embed(anyList<String>())
         store.reembedChunks(listOf("a"))
         assertEquals("a", store.vectorSearch(request("galaxy"), Chunk::class.java).single().match.id)
     }

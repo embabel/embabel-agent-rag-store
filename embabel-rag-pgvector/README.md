@@ -392,4 +392,7 @@ When a URL is supplied, this suite never checks or starts Docker; connection fai
 are reported directly. Without a URL it uses Testcontainers. This is independent of
 the older, opt-in `PgVectorStoreLocalTest` demonstration.
 
-Database verification remains open; see [verification notes](../VERIFICATION.md).
+**Verified:** all 53 unit tests and 35 integration tests passed using a running
+database URL. The five optional local tests were not run. Automatic Testcontainers
+startup on Rancher Desktop has an unresolved JDBC readiness issue; see
+[test verification and setup notes](../VERIFICATION.md).

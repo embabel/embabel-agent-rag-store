@@ -31,7 +31,10 @@ URL mode never checks or starts Docker. Without a URL or usable Docker, the data
 tests are skipped. The existing PGVector local tests also remain opt-in.
 `-DskipTests` compiles and packages without executing tests.
 
-Database verification is pending; see [verification notes](VERIFICATION.md).
+Oracle unit, core integration, and Oracle Text/hybrid tests have passed. PGVector
+unit and integration tests have passed using a running database URL. See
+[test verification and setup notes](VERIFICATION.md) for coverage and the remaining
+PGVector Testcontainers readiness issue on Rancher Desktop.
 
 The module version is `0.1.0-SNAPSHOT`. These changes are a contribution under
 development; install locally before using these coordinates. Publishing requires

@@ -207,7 +207,11 @@ skip missing components.
 Without a URL, the core suite uses the slim Testcontainers image and the explicitly
 enabled text suite uses the regular image. `ORACLE_TEST_IMAGE` or
 `-Doracle.test.image=...` can override that optional container image. URL mode never
-uses this setting or initializes Docker. Database verification remains open;
-see [verification notes](../VERIFICATION.md).
+uses this setting or initializes Docker.
+
+**Verified:** all 4 unit tests, 5 core integration tests, and 3 Oracle Text/hybrid
+tests passed. Core integration tests used a running database URL; Text/hybrid
+tests used Testcontainers with Oracle Text installed. See
+[test verification and setup notes](../VERIFICATION.md).
 
 [All RAG stores](../README.md)

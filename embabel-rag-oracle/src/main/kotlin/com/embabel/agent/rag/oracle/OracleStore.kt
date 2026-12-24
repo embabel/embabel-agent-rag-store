@@ -34,6 +34,7 @@ import com.embabel.common.core.types.TextSimilaritySearchRequest
 import tools.jackson.databind.ObjectMapper
 import tools.jackson.databind.json.JsonMapper
 import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.jdbc.core.support.SqlBinaryValue
 import java.sql.ResultSet
 import java.sql.Types
 import java.time.Instant
@@ -248,7 +249,7 @@ class OracleStore @JvmOverloads constructor(
     fun saveDocumentWithContent(element: ContentRoot, rawContent: ByteArray, contentType: String): ContentElement {
         save(element)
         jdbcClient.sql("UPDATE $table SET raw_content=:content, content_type=:type WHERE id=:id")
-            .param("content", rawContent, Types.BLOB).param("type", contentType).param("id", element.id).update()
+            .param("content", SqlBinaryValue(rawContent), Types.BLOB).param("type", contentType).param("id", element.id).update()
         return element
     }
 
